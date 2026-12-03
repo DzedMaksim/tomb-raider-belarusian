@@ -1,0 +1,30 @@
+name: Build and publish Belarusian translation
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/**'
+      - 'tools/**'
+      - 'packaging/**'
+      - 'release-input/**'
+      - 'RELEASE_NOTES.md'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: release-v1.0.0
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and verify public package
+        run: python3 tools/build_release.py
+      - name: Create draft with verified assets and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v1.0.0 dist/Tomb_Raider_2013_BE_v1.0.0.zip dist/SHA256SUMS.txt --draft --target "$GITHUB_SHA" --title "Tomb Raider (2013) па-беларуску — 1.0.0" --notes-file RELEASE_NOTES.md
+          gh release edit v1.0.0 --draft=false --latest
