@@ -1,0 +1,9 @@
+{
+  "app_id": 203160,
+  "title": "Tomb Raider (2013) па-беларуску — беларусізатар",
+  "description": "Беларуская лякалізацыя Tomb Raider (2013) клясычным правапісам: інтэрфэйс, апісаньні й субтытры. Спампоўваньне, усталяваньне й адкат.",
+  "guide_body_file": "docs/steam-guide-body.bbcode.txt",
+  "release_url": "https://github.com/DzedMaksim/tomb-raider-belarusian/releases/tag/v1.0.0",
+  "release_published": true,
+  "steam_guide_published": false
+}
