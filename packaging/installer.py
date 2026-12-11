@@ -117,6 +117,29 @@ def make_stage(package,game,stage,plan,from_installed=False):
  return results
 def write_index(path,data):
  with path.open('r+b') as f:f.seek(0);f.write(data);f.flush();os.fsync(f.fileno())
+def handle_incomplete_backup(game,backup,plan,uninstall=False):
+ """Recover only when original indices and absence of added parts are proven."""
+ if not backup.is_dir() or backup.resolve().parent!=game.resolve():
+  fail('Backup path is not a regular folder inside this game installation. Keep it unchanged and contact support.')
+ try:
+  for archive in plan['archives']:read_index(game,archive)
+ except (OSError,RuntimeError) as error:
+  fail('Backup receipt.json is missing and original game archives could not be verified. No recovery was attempted. Keep the backup folder and contact support. Details: '+str(error))
+ for archive in plan['archives']:
+  name=archive['file'].replace('.000.tiger','.%03d.tiger'%archive['original_parts'])
+  if child(game,name).exists():
+   fail('Backup receipt.json is missing and an additional archive part already exists: '+name+'. No files were changed. Keep the backup folder and contact support.')
+ if uninstall:
+  print('Installation was not completed. Original archive indices were verified; no additional parts exist. No game files were changed. Backup retained at:',backup)
+  return
+ historical=game/('_BE_backup_20261203_incomplete_'+datetime.datetime.now().strftime('%Y%m%d_%H%M%S_%f'))
+ backup.rename(historical)
+ print('Original archives verified. Incomplete backup preserved at:',historical,flush=True)
+def save_receipt(backup,receipt):
+ temporary=backup/'receipt.json.tmp'
+ with temporary.open('w',encoding='utf-8') as f:
+  json.dump(receipt,f,indent=2);f.flush();os.fsync(f.fileno())
+ os.replace(temporary,backup/'receipt.json')
 def restore(game,backup,receipt,strict=True):
  for a in receipt['archives']:
   p=child(game,a['archive'])
@@ -147,6 +170,9 @@ def main():
   return
  game_closed()
  if not (game/'TombRaider.exe').is_file():fail('Tomb Raider executable was not found')
+ if backup.exists() and not (backup/'receipt.json').is_file():
+  handle_incomplete_backup(game,backup,plan,args.uninstall)
+  if args.uninstall:return
  if args.uninstall:
   receipt=json.loads((backup/'receipt.json').read_text('utf-8'))
   if pathlib.Path(receipt['game_path']).resolve()!=game:fail('Backup belongs to another installation')
@@ -175,7 +201,7 @@ def main():
  for a in plan['archives']:child(backup,a['file']+'.original-index').write_bytes(read_index(game,a))
  results=make_stage(package,game,backup/'staging',plan)
  receipt={'game_path':str(game),'date':datetime.datetime.now().isoformat(),'archives':results,'input_sha256':plan['input_sha256']}
- (backup/'receipt.json').write_text(json.dumps(receipt,indent=2),encoding='utf-8')
+ save_receipt(backup,receipt)
  committed=[]
  try:
   for a in results:

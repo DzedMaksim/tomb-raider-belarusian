@@ -5,7 +5,7 @@ source=ROOT/'release-input/approved-v03.zip'
 expected='18026ac71f6f33f90a583b62ded951df32b144f37e3df163cf13fd4a1a06ab16'
 assert hashlib.sha256(source.read_bytes()).hexdigest()==expected,'Approved input checksum mismatch'
 out=ROOT/'dist';out.mkdir(exist_ok=True)
-asset=out/'Tomb_Raider_2013_BE_v1.0.0.zip'
+asset=out/'Tomb_Raider_2013_BE_v1.0.1.zip'
 public_root='Tomb_Raider_BE/'
 with zipfile.ZipFile(source) as original:
  assert original.testzip() is None
@@ -13,7 +13,7 @@ with zipfile.ZipFile(source) as original:
  plan=json.loads(original.read(prefix+'install_plan.json'))
  assert plan['input_sha256']=='d2f4b565daef35c751dc5f00d2bd749388b9848ba00f843a2173815a1781ab6e'
  assert plan['statistics']['patched_resources']==3748
- plan.pop('game_path',None);plan['release_version']='1.0.0'
+ plan.pop('game_path',None);plan['release_version']='1.0.1'
  payloads=sorted({e['payload'] for a in plan['archives'] for op in a['operations'] for e in op['patches']})
  assert len(payloads)==5000
  installer=(ROOT/'packaging/installer.py').read_text('utf-8')
@@ -32,7 +32,7 @@ with zipfile.ZipFile(source) as original:
    content=(ROOT/'packaging'/name).read_bytes()
    if name.endswith('.cmd'):content=content.replace(b'\r\n',b'\n').replace(b'\n',b'\r\n')
    package.writestr(public_root+name,content)
-  package.writestr(public_root+'release.json',json.dumps({'version':'1.0.0','source_input_sha256':plan['input_sha256'],'resources':3748,'source_package_sha256':expected},indent=2))
+  package.writestr(public_root+'release.json',json.dumps({'version':'1.0.1','source_input_sha256':plan['input_sha256'],'resources':3748,'source_package_sha256':expected},indent=2))
 with zipfile.ZipFile(asset) as package:
  assert package.testzip() is None
  assert len(package.namelist())==5007

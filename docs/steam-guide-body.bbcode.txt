@@ -3,7 +3,7 @@
 
 [h2]Спампаваць[/h2]
 [url=https://github.com/DzedMaksim/tomb-raider-belarusian/releases/latest]Спампаваць апошнюю вэрсію з GitHub Releases[/url]
-На старонцы рэлізу раскрыйце Assets і спампуйце [b]Tomb_Raider_2013_BE_v1.0.0.zip[/b].
+На старонцы рэлізу раскрыйце Assets і спампуйце [b]Tomb_Raider_2013_BE_v1.0.1.zip[/b].
 
 [h2]Што патрэбна[/h2]
 [list]

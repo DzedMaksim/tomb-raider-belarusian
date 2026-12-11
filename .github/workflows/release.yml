@@ -6,16 +6,25 @@ on:
       - '.github/**'
       - 'tools/**'
       - 'packaging/**'
+      - 'tests/**'
       - 'release-input/**'
       - 'RELEASE_NOTES.md'
   workflow_dispatch:
 permissions:
   contents: write
 concurrency:
-  group: release-v1.0.0
+  group: release-v1.0.1
   cancel-in-progress: false
 jobs:
+  installer-tests:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test installation, interrupted attempts and rollback
+        run: python tests/test_installer.py
   release:
+    needs: installer-tests
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -26,5 +35,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v1.0.0 dist/Tomb_Raider_2013_BE_v1.0.0.zip dist/SHA256SUMS.txt --draft --target "$GITHUB_SHA" --title "Tomb Raider (2013) па-беларуску — 1.0.0" --notes-file RELEASE_NOTES.md
-          gh release edit v1.0.0 --draft=false --latest
+          gh release create v1.0.1 dist/Tomb_Raider_2013_BE_v1.0.1.zip dist/SHA256SUMS.txt --draft --target "$GITHUB_SHA" --title "Tomb Raider (2013) па-беларуску — 1.0.1" --notes-file RELEASE_NOTES.md
+          gh release edit v1.0.1 --draft=false --latest
